@@ -212,7 +212,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, motion_score=0.5) for t in [0.0, 1.0, 2.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=0.5, avg_blur=150.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=0.5, avg_blur=150.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "static_shot" in tags
 
@@ -220,7 +222,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, motion_score=3.0) for t in [0.0, 1.0, 2.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=3.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=3.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "slow_pan" in tags
 
@@ -228,7 +232,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, motion_score=10.0) for t in [0.0, 1.0, 2.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=10.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=10.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "moderate_motion" in tags
 
@@ -236,7 +242,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, motion_score=20.0) for t in [0.0, 1.0, 2.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=20.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=20.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "fast_motion" in tags
 
@@ -244,7 +252,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, blur_score=250.0) for t in [0.0, 1.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=250.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=250.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "very_sharp" in tags
 
@@ -252,7 +262,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, blur_score=150.0) for t in [0.0, 1.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=150.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "clear" in tags
 
@@ -260,7 +272,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, brightness=120.0) for t in [0.0, 1.0]]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "good_exposure" in tags
 
@@ -268,7 +282,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t) for t in [0.0, 1.0]]
         analysis = make_video_analysis(width=3840, height=2160)
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "4k" in tags
 
@@ -276,7 +292,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t) for t in [0.0, 1.0]]
         analysis = make_video_analysis(width=1080, height=1920)
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "portrait" in tags
 
@@ -284,7 +302,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t) for t in [0.0, 1.0]]
         analysis = make_video_analysis(has_audio=False)
 
-        tags = _tag_segment(frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=5.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "no_audio" in tags
 
@@ -304,7 +324,9 @@ class TestTagSegment:
         ]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=10.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=10.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "reveal_shot" in tags
 
@@ -312,7 +334,9 @@ class TestTagSegment:
         frames = [make_frame_analysis(t, motion_score=1.0) for t in range(12)]
         analysis = make_video_analysis()
 
-        tags = _tag_segment(frames, avg_motion=1.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis)
+        tags = _tag_segment(
+            frames, avg_motion=1.0, avg_blur=100.0, avg_brightness=120.0, analysis=analysis
+        )
 
         assert "establishing_shot" in tags
 
@@ -467,9 +491,13 @@ class TestSelectSegments:
     def test_select_segments_splits_at_scene_changes(self):
         frames = []
         for t in range(10):
-            frames.append(make_frame_analysis(float(t), blur_score=150, brightness=120, motion_score=5))
+            frames.append(
+                make_frame_analysis(float(t), blur_score=150, brightness=120, motion_score=5)
+            )
         scene_changes = [SceneChange(timestamp=5.0, score=0.9)]
-        analysis = make_video_analysis(duration=15.0, frame_analyses=frames, scene_changes=scene_changes)
+        analysis = make_video_analysis(
+            duration=15.0, frame_analyses=frames, scene_changes=scene_changes
+        )
 
         result = select_segments(analysis, min_segment=2.0, max_segment=25.0)
 
@@ -507,8 +535,15 @@ class TestGenerateMasterTimeline:
         )
 
         selects_list = [
-            SelectsResult(source_file="a.mp4", total_duration=15.0, segments=[seg1, seg3], selected_duration=15.0),
-            SelectsResult(source_file="b.mp4", total_duration=5.0, segments=[seg2], selected_duration=5.0),
+            SelectsResult(
+                source_file="a.mp4",
+                total_duration=15.0,
+                segments=[seg1, seg3],
+                selected_duration=15.0,
+            ),
+            SelectsResult(
+                source_file="b.mp4", total_duration=5.0, segments=[seg2], selected_duration=5.0
+            ),
         ]
 
         output = tmp_path / "master.json"

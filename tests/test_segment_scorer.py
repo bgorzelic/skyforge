@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from flightdeck_contrib.processing.segment_scorer import SegmentScorer, _score_frame
 from flightdeck_contrib.schemas.quality import (
     FrameQualityMetrics,
@@ -289,7 +287,7 @@ class TestScoreFrame:
 
     def test_overexposed_frame(self):
         fa = _frame(is_overexposed=True)
-        score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
+        _score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
         assert "overexposed" in tags
 
     def test_low_contrast(self):
@@ -300,7 +298,7 @@ class TestScoreFrame:
 
     def test_static_frame(self):
         fa = _frame(motion_score=0.1)
-        score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
+        _score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
         assert "static" in tags
 
     def test_shaky_frame(self):
@@ -317,7 +315,7 @@ class TestScoreFrame:
             contrast=5,
             motion_score=35.0,
         )
-        score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
+        score, _tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
         assert score == 0.0
 
     def test_score_clamped_to_one(self):
@@ -332,7 +330,7 @@ class TestScoreFrame:
 
     def test_dim_frame(self):
         fa = _frame(brightness=55, is_dark=False)
-        score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
+        _score, tags = _score_frame(fa, blur_threshold=80.0, dark_threshold=40.0)
         assert "dim" in tags
 
 
@@ -349,18 +347,14 @@ class TestSelectSegments:
     def test_single_short_segment_rejected(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i)) for i in range(3)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=10.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=10.0), min_segment=5.0)
         assert len(result.segments) == 0
         assert result.rejected_duration > 0
 
     def test_good_segment_selected(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i), brightness=120, blur_score=200) for i in range(20)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=25.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=25.0), min_segment=5.0)
         assert len(result.segments) >= 1
         assert result.selected_duration >= 5.0
 
@@ -389,36 +383,28 @@ class TestSelectSegments:
     def test_confidence_clamped(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i), brightness=120, blur_score=400) for i in range(20)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=25.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=25.0), min_segment=5.0)
         for seg in result.segments:
             assert 0.0 <= seg.quality.confidence <= 1.0
 
     def test_rejected_duration_is_remainder(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i), brightness=120) for i in range(20)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=25.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=25.0), min_segment=5.0)
         total = result.selected_duration + result.rejected_duration
         assert abs(total - 25.0) < 1.0
 
     def test_notes_populated(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i), brightness=120) for i in range(20)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=25.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=25.0), min_segment=5.0)
         for seg in result.segments:
             assert seg.quality.notes != ""
 
     def test_reason_tags_populated(self):
         scorer = SegmentScorer()
         frames = [_frame(timestamp=float(i), brightness=120) for i in range(20)]
-        result = scorer.select_segments(
-            _report(frames=frames, duration=25.0), min_segment=5.0
-        )
+        result = scorer.select_segments(_report(frames=frames, duration=25.0), min_segment=5.0)
         for seg in result.segments:
             assert len(seg.quality.reason_tags) > 0
 
